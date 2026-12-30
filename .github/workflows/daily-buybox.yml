@@ -1,0 +1,28 @@
+name: Daily Amazon.in Buy Box Check
+
+on:
+  schedule:
+    # Runs daily at 09:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * *'
+  workflow_dispatch: # Lets you click "Run workflow" manually to test
+
+jobs:
+  check-buybox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install cheerio googleapis
+
+      - name: Run Buy Box checker
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+        run: node check-buybox.js
